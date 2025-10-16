@@ -1,0 +1,156 @@
+"nodes": [
+    {
+      "parameters": {
+        "path": "whatsapp-in",
+        "options": {}
+      },
+      "id": "fc05ee97-51b2-4495-a908-3644e2a6f130",
+      "name": "Webhook WhatsApp",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        336,
+        -48
+      ],
+      "webhookType": "manual",
+      "webhookId": "30993c2b-491b-463f-a8de-5688a1668f3c"
+    },
+    {
+      "parameters": {
+        "operation": "upsert"
+      },
+      "id": "732075d9-f2b3-4d55-a296-e8ef69c84545",
+      "name": "HubSpot Upsert Contact",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 1,
+      "position": [
+        544,
+        -48
+      ],
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "functionCode": "const incoming = items[0].json;\n\nconst systemPrompt = `Eres Carla, asistente virtual amable y humanoide de MiMarca. Respondes en español latino, breve, cálido y útil. Si no sabes algo, propones escalar a un humano.`;\n\nlet messages = [\n  { role: 'system', content: systemPrompt },\n  { role: 'user', content: incoming.Body || '' }\n];\n\nreturn [{ json: { messages, to: incoming.From } }];"
+      },
+      "id": "02946d17-e9ce-4e04-8711-77551f43f527",
+      "name": "Preparar Prompt IA",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        736,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "headerAuth",
+        "requestMethod": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "jsonParameters": true,
+        "options": {},
+        "bodyParametersJson": "{ \"model\": \"gpt-4o-mini\", \"messages\": {{$json[\"messages\"]}}, \"temperature\": 0.6, \"max_tokens\": 400 }",
+        "headerParametersJson": "{ \"Authorization\": \"Bearer {{$credentials.openaiApi.apiKey}}\", \"Content-Type\": \"application/json\" }"
+      },
+      "id": "e4041ebf-4e5d-41c1-a31a-1521f0272b9a",
+      "name": "Llamar OpenAI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        944,
+        -48
+      ],
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "functionCode": "const reply = items[0].json.choices[0].message.content;\nconst to = items[0].json.to;\nreturn [{ json: { body: reply, to } }];"
+      },
+      "id": "2a7f5666-690d-4aad-9275-326a568840c5",
+      "name": "Parsear Respuesta",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        1136,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "options": {}
+      },
+      "id": "9944f08f-bab0-46f7-abd3-e349f746a8c9",
+      "name": "Enviar WhatsApp (Twilio)",
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        -48
+      ],
+      "credentials": {}
+    }
+  ],
+  "connections": {
+    "Webhook WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "HubSpot Upsert Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HubSpot Upsert Contact": {
+      "main": [
+        [
+          {
+            "node": "Preparar Prompt IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Prompt IA": {
+      "main": [
+        [
+          {
+            "node": "Llamar OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Llamar OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Parsear Respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsear Respuesta": {
+      "main": [
+        [
+          {
+            "node": "Enviar WhatsApp (Twilio)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ec8530638c1e9f7de22732686c08d8a5860dd030e666151b582a23fba1d0b9c4"
+  }
+}
