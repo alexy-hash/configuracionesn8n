@@ -1,0 +1,128 @@
+<div id="whatsapp-widget">
+    <div id="whatsapp-window" class="hidden">
+        <div class="wa-header">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WA Logo" width="25">
+            <div class="wa-header-text">
+                <span class="wa-name">P>MV Automation</span>
+                <span class="wa-status">En línea</span>
+            </div>
+            <span id="wa-close">&times;</span>
+        </div>
+        <div class="wa-body">
+            <p>¡Hola! 👋<br>En P>MV te acompañamos para ser un líder en esta nueva era.</p>
+            <a href="https://wa.me/593958821067?text=Hola,%20necesito%20información" target="_blank" class="wa-send-btn">
+                ¡Empecemos!
+            </a>
+        </div>
+    </div>
+    
+    <button id="wa-launcher" class="wa-btn-long">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp">
+        <span>¡Escríbenos!</span>
+    </button>
+</div>
+
+<style>
+    /* Botón Alargado */
+    .wa-btn-long {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background-color: #25d366;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 50px;
+        cursor: pointer;
+        font-family: Arial, sans-serif;
+        font-size: 16px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        box-shadow: 0px 4px 15px rgba(0,0,0,0.3);
+        z-index: 9999;
+        transition: transform 0.3s ease, background-color 0.3s ease;
+    }
+    
+    .wa-btn-long img { width: 25px; margin-right: 10px; }
+    .wa-btn-long:hover { transform: scale(1.05); background-color: #128c7e; }
+
+    /* Ventana de Chat - TEMA OSCURO WHATSAPP WEB */
+    #whatsapp-window {
+        position: fixed;
+        bottom: 85px;
+        right: 20px;
+        width: 280px;
+        background: #111b21; /* Fondo principal oscuro */
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        z-index: 10000;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+        transition: all 0.3s ease;
+        border: 1px solid #222d34;
+    }
+
+    .hidden { display: none !important; opacity: 0; }
+
+    /* Cabecera Oscura */
+    .wa-header {
+        background-color: #202c33; /* Cabecera modo oscuro */
+        color: #e9edef; /* Texto claro */
+        padding: 15px;
+        display: flex;
+        align-items: center;
+    }
+    .wa-header-text { margin-left: 10px; }
+    .wa-name { display: block; font-weight: bold; font-size: 14px; }
+    .wa-status { font-size: 12px; color: #8696a0; }
+    #wa-close {
+        margin-left: auto;
+        cursor: pointer;
+        font-size: 22px;
+        color: #8696a0;
+    }
+
+    /* Cuerpo Oscuro */
+    .wa-body { 
+        padding: 20px; 
+        background-color: #0b141a; /* Fondo del chat más oscuro */
+    }
+    .wa-body p {
+        background: #202c33; /* Burbuja de mensaje oscura */
+        padding: 12px;
+        border-radius: 0 12px 12px 12px;
+        margin: 0 0 15px 0;
+        font-size: 14px;
+        color: #d1d7db; /* Texto suave */
+        line-height: 1.4;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+    .wa-send-btn {
+        display: block;
+        text-align: center;
+        background-color: #00a884; /* Verde teal de botones oscuros */
+        color: #111b21; /* Texto oscuro para contraste */
+        text-decoration: none;
+        padding: 12px;
+        border-radius: 10px;
+        font-weight: bold;
+        transition: background 0.2s;
+    }
+    .wa-send-btn:hover { background-color: #06cf9c; }
+</style>
+
+<script>
+    const launcher = document.getElementById('wa-launcher');
+    const windowChat = document.getElementById('whatsapp-window');
+    const closeBtn = document.getElementById('wa-close');
+
+    launcher.addEventListener('click', () => {
+        windowChat.classList.toggle('hidden');
+    });
+
+    closeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        windowChat.classList.add('hidden');
+    });
+</script>
